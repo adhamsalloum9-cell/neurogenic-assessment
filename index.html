@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تقييم الاضطرابات العصبية للنطق | Adham Salloum</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+  body { background-color: #f8fafc; color: #1e293b; line-height: 1.6; padding: 20px; }
+  .container { max-width: 1000px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 20px; padding: 20px; background: #0f766e; color: white; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+  header h1 { font-size: 24px; margin-bottom: 8px; }
+  header p { font-size: 14px; opacity: 0.9; }
+  
+  .tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; background: white; padding: 10px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+  .tab-btn { padding: 10px 15px; border: none; border-radius: 8px; background: #e2e8f0; color: #475569; font-weight: 600; cursor: pointer; transition: 0.2s; font-size: 14px; }
+  .tab-btn:hover { background: #cbd5e1; }
+  .tab-btn.active { background: #0f766e; color: white; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+  
+  .card { background: white; border-radius: 12px; padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border: 1px solid #e2e8f0; }
+  .card h2 { font-size: 18px; color: #0f766e; margin-bottom: 15px; border-bottom: 2px solid #ccfbf1; padding-bottom: 8px; }
+  label { display: block; font-size: 15px; font-weight: 600; margin-bottom: 5px; color: #475569; }
+  input[type="text"], input[type="number"], input[type="date"], textarea, select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; font-family: inherit; margin-bottom: 15px; }
+  
+  .question-item { display: flex; justify-content: space-between; align-items: flex-start; padding: 10px; border-bottom: 1px solid #eee; gap: 15px; }
+  .question-text { flex: 1; font-size: 14px; font-weight: 500; }
+  .radio-group { display: flex; gap: 15px; flex-shrink: 0; }
+  .radio-group label { font-weight: normal; display: flex; align-items: center; gap: 5px; cursor: pointer; margin-bottom: 0; font-size: 14px; }
+  input[type="radio"], input[type="checkbox"] { width: 20px; height: 20px; accent-color: #0f766e; margin: 0; cursor: pointer; }
+
+  .category-title { font-size: 16px; font-weight: 700; color: #0f766e; margin: 20px 0 10px; padding: 8px; background: #f0fdfa; border-radius: 8px; border-right: 4px solid #0f766e; }
+  
+  button.action-btn { padding: 14px 30px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; font-size: 16px; background: #0f766e; color: white; transition: 0.2s; width: 100%; margin-top: 10px; }
+  button.action-btn:hover { background: #115e59; }
+  
+  .result-area { display: none; margin-top: 30px; padding: 20px; border-radius: 12px; border: 2px solid #0f766e; background: #f0fdfa; }
+  
+  @media print {
+    body { background: white; padding: 0; font-family: Arial, sans-serif; }
+    .tabs, .no-print, header p { display: none !important; }
+    .tab-content { display: block !important; page-break-after: always; }
+    .card { box-shadow: none; border: 1px solid #ccc; page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>تقييم الاضطرابات العصبية للنطق (Dysarthria & Apraxia)</h1>
+    <p>إعداد: أخصائي تقويم الكلام واللغة Adham Salloum</p>
+  </header>
+
+  <div class="tabs no-print">
+    <button class="tab-btn active" onclick="openTab('tab-data')">1. البيانات</button>
+    <button class="tab-btn" onclick="openTab('tab-dysarthria')">2. تقييم Dysarthria</button>
+    <button class="tab-btn" onclick="openTab('tab-apraxia')">3. تقييم Apraxia</button>
+    <button class="tab-btn" onclick="openTab('tab-apraxia-errors')">4. أخطاء Apraxia</button>
+    <button class="tab-btn" onclick="openTab('tab-differential')">5. التشخيص التفريقي</button>
+    <button class="tab-btn" onclick="openTab('tab-report')">6. التقرير النهائي</button>
+  </div>
+
+  <!-- 1. البيانات -->
+  <div id="tab-data" class="tab-content active">
+    <div class="card">
+      <h2>بيانات المستفيد</h2>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+        <div><label>اسم المستفيد:</label><input type="text" id="childName" placeholder="..."></div>
+        <div><label>تاريخ الميلاد:</label><input type="date" id="dob" onchange="calculateAge()"></div>
+        <div><label>تاريخ التقييم:</label><input type="date" id="evalDate" onchange="calculateAge()"></div>
+        <div><label>العمر الزمني:</label><input type="text" id="ageDisplay" readonly placeholder="..."></div>
+        <div><label>اسم الأخصائي:</label><input type="text" id="therapist" value="Adham Salloum"></div>
+        <div><label>التاريخ الطبي:</label><input type="text" id="medicalHistory" placeholder="مثال: سكتة دماغية، إصابة..."></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. تقييم Dysarthria -->
+  <div id="tab-dysarthria" class="tab-content">
+    <div class="card">
+      <h2>تقييم Dysarthria (تحديد النوع)</h2>
+      <p style="font-size:13px; color:#666; margin-bottom:15px;">يرجى تحديد الخصائص التي تظهر على المستفيد.</p>
+      <div id="dysarthriaContainer"></div>
+    </div>
+  </div>
+
+  <!-- 3. تقييم Apraxia -->
+  <div id="tab-apraxia" class="tab-content">
+    <div class="card">
+      <h2>تقييم Apraxia (الحركي، الفموي)</h2>
+      <div id="apraxiaContainer"></div>
+    </div>
+  </div>
+
+  <!-- 4. أخطاء Apraxia -->
+  <div id="tab-apraxia-errors" class="tab-content">
+    <div class="card">
+      <h2>تقييم أخطاء Apraxia</h2>
+      <div id="apraxiaErrorsContainer"></div>
+    </div>
+  </div>
+
+  <!-- 5. التشخيص التفريقي -->
+  <div id="tab-differential" class="tab-content">
+    <div class="card">
+      <h2>التشخيص التفريقي (Dysarthria vs Apraxia)</h2>
+      <div id="differentialContainer"></div>
+    </div>
+  </div>
+
+  <!-- 6. التقرير -->
+  <div id="tab-report" class="tab-content">
+    <div class="card">
+      <h2>التقرير النهائي</h2>
+      <button class="action-btn no-print" onclick="generateReport()">📄 إنشاء التقرير</button>
+      <div id="reportArea" style="display:none; margin-top:20px;"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ================= المتغيرات =================
+let childAgeInYears = 0;
+
+const dysarthriaData = {
+  "Flaccid (ارتخائي)": ["Hypernasality (خنف)", "Imprecise consonants (حروف غير دقيقة)", "Breathiness (بحة)", "Monopitch (نغمة واحدة)", "Nasal emission (تسرب أنفي)"],
+  "Spastic (تشنجي)": ["Imprecise consonants", "Monopitch", "Reduced stress", "Harsh voice quality (بحة)", "Monoloudness", "Low pitch", "Slow rate (بطء)"],
+  "Ataxic (رتشي)": ["Imprecise consonants", "Excess and equal stress", "Irregular articulatory breakdowns", "Distorted vowels (حروف علة مشوهة)", "Harsh voice", "Loudness control problems", "Variable nasality"],
+  "Hypokinetic (نقص الحركة)": ["Monopitch", "Reduced stress", "Monoloudness", "Imprecise consonants", "Inappropriate silences", "Short rushes of speech", "Harsh voice", "Breathy voice"],
+  "Hyperkinetic (فرط الحركة)": ["Imprecise consonants", "Distorted vowels", "Harsh voice quality", "Irregular articulatory breakdowns", "Strained-strangled voice", "Monopitch", "Monoloudness"],
+  "Mixed (مختلط)": ["Imprecise consonants", "Hypernasality", "Harsh voice", "Slow rate", "Monopitch", "Short phrases", "Distorted vowels", "Low pitch", "Monoloudness", "Excess and equal stress", "Prolonged intervals"]
+};
+
+const apraxiaData = {
+  "Limb Apraxia (الحركي)": ["Wave hello (لوح بيدك)", "Make a fist (اقبض يدك)", "Thumbs up (إبهام لأعلى)", "OK sign (إشارة موافق)", "Pretend to zip coat (تظاهر بسحاب)", "Pretend to comb hair (تظاهر بتمشيط)", "Pretend to pet a dog (تظاهر بمداعبة كلب)", "Pretend to turn doorknob (تظاهر بمقبض)", "Pretend to hit baseball (تظاهر بضرب كرة)", "Pretend to write (تظاهر بالكتابة)"],
+  "Oral Apraxia (الفموي)": ["Smile (ابتسم)", "Open mouth (افتح فمك)", "Blow (انفخ)", "Whistle (صفّر)", "Puff cheeks (انفخ خدودك)", "Show teeth (أرني أسنانك)", "Chatter teeth (اطقطق أسنانك)", "Pucker lips (اقبض شفتيك)", "Bite lower lip (اعض شفتك)", "Lick lips (الحس شفتيك)", "Stick out tongue (أخرج لسانك)", "Touch nose with tongue (المس أنفك بلسانك)"]
+};
+
+const apraxiaErrorsData = [
+  "Phonemic anticipatory errors (أخطاء استباقية للصوت)",
+  "Phonemic perseveratory errors (أخطاء تكرارية للصوت)",
+  "Phonemic transposition errors (أخطاء تبديل الصوت)",
+  "Phonemic voicing errors (أخطاء الجهر الصوتي)",
+  "Phonemic vowel errors (أخطاء حروف العلة)",
+  "Visible or audible searching (بحث مرئي أو مسموع عن الكلمة)",
+  "Numerous and varied off-target attempts (محاولات متعددة وخاطئة)",
+  "Highly inconsistent errors (أخطاء غير ثابتة)",
+  "Errors increase with phonemic complexity (تزيد الأخطاء مع تعقيد الصوت)",
+  "Fewer errors in automatic speech (أخطاء أقل في الكلام التلقائي)",
+  "Marked difficulties initiating speech (صعوبة واضحة في بدء الكلام)",
+  "Intrudes a schwa sound (إدخال صوت شوا)",
+  "Abnormal prosodic features (سمات تنغيمية غير طبيعية)",
+  "Aware of errors but difficult to correct (يدرك الأخطاء ولكن يصعب تصحيحها)",
+  "Receptive-expressive language gap (فجوة بين اللغة الاستقبالية والتعبيرية)"
+];
+
+const differentialData = [
+  { q: "هل جميع عمليات الكلام متأثرة (التنفس، الصوت، النطق)؟", dysarthria: "yes", apraxia: "no" },
+  { q: "هل المشكلة في التخطيط الحركي للكلام (يعرف ماذا يقول لكن لا يستطيع تنسيق الحركة)؟", dysarthria: "no", apraxia: "yes" },
+  { q: "هل هناك ضعف أو ارتخاء أو توتر في عضلات النطق؟", dysarthria: "yes", apraxia: "no" },
+  { q: "هل هناك أخطاء في الأصوات تكون غير ثابتة (تتغير من محاولة لأخرى)؟", dysarthria: "no", apraxia: "yes" },
+  { q: "هل يعاني من بحة أو خنف (Hypernasality) أو رعشة صوتية؟", dysarthria: "yes", apraxia: "no" },
+  { q: "هل تزداد الأخطاء مع زيادة تعقيد الكلمة (كلمات طويلة)؟", dysarthria: "no", apraxia: "yes" },
+  { q: "هل الكلام يكون أبطأ أو أسرع أو غير منتظم في السرعة؟", dysarthria: "yes", apraxia: "no" },
+  { q: "هل يعاني من صعوبة في بدء الكلام (توقف قبل النطق)؟", dysarthria: "no", apraxia: "yes" }
+];
+
+// ================= الوظائف =================
+function calculateAge() {
+  const dob = document.getElementById('dob').value;
+  const evalDate = document.getElementById('evalDate').value;
+  if (!dob || !evalDate) return;
+  const birth = new Date(dob), evalD = new Date(evalDate);
+  let years = evalD.getFullYear() - birth.getFullYear(), months = evalD.getMonth() - birth.getMonth();
+  if (months < 0 || (months === 0 && evalD.getDate() < birth.getDate())) { years--; months += 12; }
+  childAgeInYears = years + (months / 12);
+  document.getElementById('ageDisplay').value = `${years} سنوات و ${months} أشهر`;
+}
+
+function openTab(tabId) {
+  document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  if(event && event.target) event.target.classList.add('active');
+}
+
+function generateDysarthria() {
+  const c = document.getElementById('dysarthriaContainer'); c.innerHTML = '';
+  for (const [type, features] of Object.entries(dysarthriaData)) {
+    c.innerHTML += `<div class="category-title">${type}</div>`;
+    features.forEach((f, i) => {
+      const fieldName = `dys_${type.split(' ')[0]}_${i}`;
+      c.innerHTML += `<div class="question-item"><div class="question-text">${f}</div><div class="radio-group"><label><input type="checkbox" name="${fieldName}" value="1"></label></div></div>`;
+    });
+  }
+}
+
+function generateApraxia() {
+  const c = document.getElementById('apraxiaContainer'); c.innerHTML = '';
+  for (const [type, tasks] of Object.entries(apraxiaData)) {
+    c.innerHTML += `<div class="category-title">${type}</div>`;
+    tasks.forEach((t, i) => {
+      const fieldName = `aprax_${type.split(' ')[0]}_${i}`;
+      c.innerHTML += `<div class="question-item"><div class="question-text">${t}</div><div class="radio-group"><label><input type="radio" name="${fieldName}" value="1"> صحيح</label><label><input type="radio" name="${fieldName}" value="0"> خطأ</label></div></div>`;
+    });
+  }
+}
+
+function generateApraxiaErrors() {
+  const c = document.getElementById('apraxiaErrorsContainer'); c.innerHTML = '';
+  apraxiaErrorsData.forEach((q, i) => {
+    c.innerHTML += `<div class="question-item"><div class="question-text">${q}</div><div class="radio-group"><label><input type="radio" name="aprax_err_${i}" value="1"> موجود</label><label><input type="radio" name="aprax_err_${i}" value="0"> غير موجود</label></div></div>`;
+  });
+}
+
+function generateDifferential() {
+  const c = document.getElementById('differentialContainer'); c.innerHTML = '';
+  differentialData.forEach((item, i) => {
+    c.innerHTML += `<div class="question-item"><div class="question-text">${item.q}</div><div class="radio-group"><label><input type="radio" name="diff_${i}" value="1"> نعم</label><label><input type="radio" name="diff_${i}" value="0"> لا</label></div></div>`;
+  });
+}
+
+function generateReport() {
+  const name = document.getElementById('childName').value || 'غير محدد';
+  const ageDisplay = document.getElementById('ageDisplay').value || 'غير محدد';
+  const medicalHistory = document.getElementById('medicalHistory').value || 'غير محدد';
+
+  let dysarthriaScores = {}, maxDysarthriaScore = 0, maxDysarthriaType = "";
+  for (const [type, features] of Object.entries(dysarthriaData)) {
+    let score = 0;
+    features.forEach((_, i) => {
+      if (document.querySelector(`input[name="dys_${type.split(' ')[0]}_${i}"]:checked`)) score++;
+    });
+    dysarthriaScores[type] = score;
+    if (score > maxDysarthriaScore) { maxDysarthriaScore = score; maxDysarthriaType = type; }
+  }
+
+  let apraxiaErrorScore = 0;
+  apraxiaErrorsData.forEach((_, i) => {
+    const sel = document.querySelector(`input[name="aprax_err_${i}"]:checked`);
+    if (sel && sel.value === '1') apraxiaErrorScore++;
+  });
+
+  let dysarthriaPoints = 0, apraxiaPoints = 0;
+  differentialData.forEach((item, i) => {
+    const sel = document.querySelector(`input[name="diff_${i}"]:checked`);
+    if (sel && sel.value === '1') {
+      if (item.dysarthria === 'yes') dysarthriaPoints++;
+      if (item.apraxia === 'yes') apraxiaPoints++;
+    }
+  });
+
+  let diagnosis = "", recommendation = "", color = "";
+
+  if (apraxiaPoints > dysarthriaPoints || apraxiaErrorScore >= 5) {
+    diagnosis = "Apraxia of Speech (AOS) - الأبراكسيا الكلامية";
+    recommendation = "يوصى بخطة تدخل تشمل: التدريب الحركي المكثف (Motor Planning)، استخدام التلميحات المتعددة (Visual, Tactile, Auditory)، وربما استخدام AAC في المراحل الأولى. يفضل المتابعة مع أخصائي تقويم الكلام واللغة.";
+    color = "#dc2626";
+  } else if (dysarthriaPoints > apraxiaPoints) {
+    diagnosis = `Dysarthria (${maxDysarthriaType || 'غير محدد'})`;
+    recommendation = "يوصى بخطة تدخل تشمل: تدريبات عضلات النطق (Orofacial)، تحسين التنفس والصوت (Respiratory & Phonatory Support)، وتدريبات النطق الواضح. يفضل التنسيق مع طبيب الأعصاب.";
+    color = "#f59e0b";
+  } else {
+    diagnosis = "Mixed Neurogenic Speech Disorder (اضطراب نطق عصبي مختلط)";
+    recommendation = "يوصى بتقييم شامل لتفريق الأعراض، ووضع خطة علاجية متكاملة تشمل التخطيط الحركي والعضلات.";
+    color = "#3b82f6";
+  }
+
+  const reportHTML = `
+    <div style="padding:20px; background:white; border:1px solid #ccc; border-radius:8px;">
+      <h2 style="text-align:center; color:#0f766e; margin-bottom:20px;">تقرير تقييم الاضطرابات العصبية للنطق</h2>
+      
+      <h3 style="color:#0f766e; border-bottom:1px solid #ccc; padding-bottom:5px;">1. بيانات المستفيد</h3>
+      <p><strong>الاسم:</strong> ${name}</p>
+      <p><strong>العمر الزمني:</strong> ${ageDisplay}</p>
+      <p><strong>التاريخ الطبي:</strong> ${medicalHistory}</p>
+      
+      <h3 style="color:#0f766e; border-bottom:1px solid #ccc; padding-bottom:5px; margin-top:20px;">2. ملخص النتائج</h3>
+      <table style="width:100%; border-collapse:collapse; margin-top:10px;">
+        <tr style="background:#f0fdfa;"><th style="border:1px solid #ccc; padding:8px;">المجال</th><th style="border:1px solid #ccc; padding:8px;">النتيجة</th></tr>
+        <tr><td style="border:1px solid #ccc; padding:8px;">نوع Dysarthria الأكثر احتمالاً</td><td style="border:1px solid #ccc; padding:8px; text-align:center;">${maxDysarthriaType || 'لا يوجد'}</td></tr>
+        <tr><td style="border:1px solid #ccc; padding:8px;">عدد أخطاء Apraxia</td><td style="border:1px solid #ccc; padding:8px; text-align:center;">${apraxiaErrorScore} من 15</td></tr>
+        <tr><td style="border:1px solid #ccc; padding:8px;">نقاط Dysarthria (التفريقي)</td><td style="border:1px solid #ccc; padding:8px; text-align:center;">${dysarthriaPoints}</td></tr>
+        <tr><td style="border:1px solid #ccc; padding:8px;">نقاط Apraxia (التفريقي)</td><td style="border:1px solid #ccc; padding:8px; text-align:center;">${apraxiaPoints}</td></tr>
+      </table>
+
+      <h3 style="color:#0f766e; border-bottom:1px solid #ccc; padding-bottom:5px; margin-top:20px;">3. التشخيص المحتمل</h3>
+      <div style="padding:15px; background:#f0fdfa; border-right:4px solid ${color}; border-radius:4px; margin-top:10px;">
+          <p style="color:${color};"><strong>التشخيص:</strong> ${diagnosis}</p>
+      </div>
+
+      <h3 style="color:#0f766e; border-bottom:1px solid #ccc; padding-bottom:5px; margin-top:20px;">4. التوصيات</h3>
+      <p style="padding:10px;">${recommendation}</p>
+      <p style="margin-top:30px; text-align:center; font-weight:bold; color:#0f766e;">تم التقييم بواسطة: أخصائي تقويم الكلام واللغة Adham Salloum</p>
+    </div>
+  `;
+
+  const reportArea = document.getElementById('reportArea');
+  reportArea.innerHTML = reportHTML;
+  reportArea.style.display = 'block';
+  
+  if (!document.getElementById('printBtn')) {
+    const printBtn = document.createElement('button');
+    printBtn.id = 'printBtn';
+    printBtn.className = 'action-btn no-print';
+    printBtn.textContent = '🖨️ طباعة التقرير / حفظ PDF';
+    printBtn.onclick = () => window.print();
+    printBtn.style.marginTop = '20px';
+    reportArea.appendChild(printBtn);
+  }
+  reportArea.scrollIntoView({ behavior: 'smooth' });
+}
+
+window.onload = function() {
+  generateDysarthria();
+  generateApraxia();
+  generateApraxiaErrors();
+  generateDifferential();
+};
+</script>
+</body>
+</html>
